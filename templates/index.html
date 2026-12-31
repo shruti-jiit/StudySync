@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · StudySync{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">YOUR ACADEMIC RESET</p>
+    <h1>Make your syllabus<br><span>feel manageable.</span></h1>
+    <p class="hero-copy">Turn exam pressure and unfinished topics into a realistic plan, one session at a time.</p>
+    <a class="button" href="/plan">Build today's study plan →</a>
+  </div>
+  <div class="hero-art"><div class="orb">✦</div><div class="note">Small steps.<br><b>Real progress.</b></div></div>
+</section>
+<section class="stats">
+  <div class="stat"><small>Subjects</small><strong>{{ subjects|length }}</strong></div>
+  <div class="stat"><small>Total topics</small><strong>{{ total }}</strong></div>
+  <div class="stat"><small>Completed</small><strong>{{ completed }}</strong></div>
+  <div class="stat"><small>Overall progress</small><strong>{{ (completed * 100 // total) if total else 0 }}%</strong></div>
+</section>
+<div class="section-head"><div><p class="eyebrow">STAY ON TRACK</p><h2>Your subjects</h2></div></div>
+<div class="subject-grid">
+{% for s in subjects %}
+  <article class="subject-card">
+    <div class="card-top"><span class="subject-icon">▣</span><span class="date-chip">Exam {{ s.exam_date }}</span></div>
+    <h3>{{ s.name }}</h3>
+    <p class="muted">{{ s.completed_count or 0 }} of {{ s.topic_count }} topics completed</p>
+    <div class="progress"><span style="width:{{ ((s.completed_count or 0)*100//s.topic_count) if s.topic_count else 0 }}%"></span></div>
+    <form action="/subjects/{{ s.id }}/topics/add" method="post" class="topic-form">
+      <input name="name" placeholder="Add a syllabus topic" required>
+      <div class="form-row">
+        <select name="difficulty"><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option></select>
+        <input name="estimated_hours" type="number" min=".25" max="100" step=".25" value="1" aria-label="Estimated hours">
+        <button class="small-button">+ Add</button>
+      </div>
+    </form>
+    <form action="/subjects/{{ s.id }}/delete" method="post" onsubmit="return confirm('Delete this subject and all its topics?')">
+      <button class="text-button danger">Delete subject</button>
+    </form>
+  </article>
+{% else %}
+  <div class="empty"><div class="empty-icon">✎</div><h3>Start with one subject</h3><p>Add your subjects and exam dates, then add topics to build your plan.</p></div>
+{% endfor %}
+</div>
+<section class="add-panel">
+  <div><p class="eyebrow">GET ORGANIZED</p><h2>Add a subject</h2><p class="muted">Enter a subject and its upcoming exam date.</p></div>
+  <form action="/subjects/add" method="post" class="add-form">
+    <input name="name" placeholder="e.g. Engineering Mathematics" required>
+    <label>Exam date <input name="exam_date" type="date" min="{{ today }}" required></label>
+    <label>Daily study hours <input name="daily_hours" type="number" min=".25" max="16" step=".25" value="1" required></label>
+    <button class="button">Add subject</button>
+  </form>
+</section>
+<section class="pending">
+  <div class="section-head"><div><p class="eyebrow">WHAT'S LEFT</p><h2>Pending topics</h2></div><a href="/plan" class="link">Prioritize these →</a></div>
+  {% for t in pending %}
+  <div class="pending-row">
+    <div><b>{{ t.name }}</b><small>{{ t.subject_name }} · {{ t.estimated_hours }} hr · {{ ['','Easy','Medium','Hard'][t.difficulty] }}</small></div>
+    <form action="/topics/{{ t.id }}/complete" method="post"><button class="small-button">Mark done ✓</button></form>
+  </div>
+  {% else %}<p class="muted">No pending topics. Add a subject and topics to get started!</p>{% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Today's Plan · StudySync{% endblock %}
+{% block content %}
+<section class="plan-hero"><p class="eyebrow">YOUR PERSONALIZED PLAN</p><h1>Today's focus.<br><span>Tomorrow's progress.</span></h1><p class="hero-copy">Prioritized using exam dates, topic difficulty and estimated effort.</p><div class="plan-summary"><b>{{ tasks|length }} sessions</b><span>{{ total_hours|round(2) }} planned hours</span><span>{{ today.strftime('%d %b %Y') }}</span></div></section>
+<section class="plan-list">
+{% for task in tasks %}
+  <article class="plan-task">
+    <div class="task-number">{{ "%02d"|format(loop.index) }}</div>
+    <div class="task-info"><small>{{ task.topic.subject_name }} · Exam in {{ task.days_left }} day(s)</small><h3>{{ task.topic.name }}</h3><p>{{ task.duration }} hour(s) · {{ ['','Easy','Medium','Hard'][task.topic.difficulty] }} topic</p></div>
+    <form action="/topics/{{ task.topic.id }}/complete" method="post"><button class="small-button">Done ✓</button></form>
+  </article>
+{% else %}
+  <div class="empty"><h3>No pending topics yet</h3><p>Add subjects and topics on the dashboard to generate a plan.</p><a href="/" class="button">Go to dashboard</a></div>
+{% endfor %}
+</section>
+<div class="notice"><b>How the plan works</b><p>StudySync prioritizes topics with closer exams, higher difficulty, and shorter estimated effort. This is a starter planning algorithm—not a substitute for your own judgment. You can mark tasks complete and regenerate the plan as your progress changes.</p></div>
+<a href="/" class="link">← Back to dashboard</a>
+{% endblock %}
