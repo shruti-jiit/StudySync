@@ -1,4 +1,4 @@
-# StudySync Hackathon MVP
+# StudySync
 
 A beginner-friendly Flask + SQLite study planner. It lets students add subjects, exam dates and syllabus topics, track completion, generate a priority-based daily plan, and manage a weekly timetable.
 
